@@ -1,0 +1,2 @@
+-keep class io.github.x0wlx.douyinfit.DouyinFitModule { *; }
+-keep class io.github.x0wlx.douyinfit.** { *; }
