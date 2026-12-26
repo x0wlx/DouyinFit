@@ -5,5 +5,5 @@
         android:allowBackup="false"
         android:extractNativeLibs="false"
         android:hasCode="true"
-        android:label="DouyinFit" />
+        android:label="抖音不裁剪（完整显示）" />
 </manifest>

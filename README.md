@@ -1,8 +1,8 @@
-# DouyinFit（抖音完整显示 · 不裁剪）
+# 抖音不裁剪（完整显示）
 
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
 
-免费开源的抖音（`com.ss.android.ugc.aweme`）完整显示 LSPosed 模块，基于 **libxposed API 102**。抖音不裁剪、防裁切、全屏完整显示：让视频和多图/图文帖完整显示、不裁切，左右贴齐上下留黑边。适配最新版抖音，自动纠错防失效，旧的不裁剪模块失效后可用这个替代。
+免费开源的抖音不裁剪 LSPosed 模块，基于 **libxposed API 102**。修复抖音视频与图文/多图画面放大、边缘被切、字幕显示不全：左右贴齐等比缩放、上下留黑边，完整显示防裁切。无界面即装即用、免配置，自动纠错防失效，适配最新版抖音，旧的不裁剪模块失效后可用这个替代。
 
 ## 功能
 
@@ -27,8 +27,8 @@
 
 ## 安装
 
-1. 从 [Releases](https://github.com/x0wlx/DouyinFit/releases) 下载 `DouyinFit-v1.1.0.apk` 并安装。
-2. 在 LSPosed 中启用 DouyinFit，作用域勾选抖音（`com.ss.android.ugc.aweme`）。
+1. 从 [Releases](https://github.com/x0wlx/DouyinFit/releases) 下载 `DouyinFit-v1.1.1.apk` 并安装。
+2. 在 LSPosed 中启用「抖音不裁剪（完整显示）」，作用域勾选抖音（`com.ss.android.ugc.aweme`）。
 3. 强行停止并重新打开抖音。
 
 > 注意：正式版使用固定签名。装过此前测试版的，签名不同，需先卸载旧版再安装，并重新勾选作用域。
