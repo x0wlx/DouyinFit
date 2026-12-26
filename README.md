@@ -1,8 +1,8 @@
-# DouyinFit（抖音完整显示）
+# DouyinFit（抖音完整显示 · 不裁剪）
 
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
 
-免费开源的抖音（`com.ss.android.ugc.aweme`）完整显示 LSPosed 模块，基于 **libxposed API 102**。让视频和多图/图文帖完整显示、不裁切，左右贴齐。
+免费开源的抖音（`com.ss.android.ugc.aweme`）完整显示 LSPosed 模块，基于 **libxposed API 102**。抖音不裁剪、防裁切、全屏完整显示：让视频和多图/图文帖完整显示、不裁切，左右贴齐上下留黑边。适配最新版抖音，自动纠错防失效，旧的不裁剪模块失效后可用这个替代。
 
 ## 功能
 
