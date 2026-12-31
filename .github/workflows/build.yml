@@ -37,12 +37,7 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: 抖音不裁剪（完整显示）v1.1.1
-          files: release/DouyinFit-v1.1.1.apk
+          name: 抖音不裁剪（完整显示）v1.2.0
+          files: release/DouyinFit-v1.2.0.apk
           body: |
-            抖音不裁剪（完整显示）v1.1.1：改名并补齐 LSPosed 搜索信息，修复视频与图文/多图画面放大、边缘被切，左右贴齐等比缩放、上下留黑边。无界面即装即用，自动纠错适配最新版抖音（libxposed API 102，作用域 com.ss.android.ugc.aweme）。功能与 v1.1.0 一致，包名与签名不变，可覆盖升级。
-
-            - 视频完整显示已在抖音 41.4.0 真机验证；已用抖音官网 41.7.0 安装包对照 Hook 特征。
-            - 多图完整显示为 v1.1 新增，待更多真机验证。
-            - 安装后在 LSPosed 中启用并勾选抖音作用域，强停抖音后生效。
-            - 注意：本版为正式签名，与此前测试版签名不同，装过测试版的需先卸载旧版再装，并重新勾选作用域。
+            抖音不裁剪（完整显示）v1.2.0：修复长用失效与不稳定，接播放器尺寸源，横屏拉伸、图片多图、热更新防重入。无界面，libxposed API 102，作用域抖音，可覆盖升级。

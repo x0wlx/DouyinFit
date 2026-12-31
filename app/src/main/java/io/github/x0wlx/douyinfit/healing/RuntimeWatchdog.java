@@ -3,11 +3,13 @@ package io.github.x0wlx.douyinfit.healing;
 /**
  * Runtime self-healing watchdog:
  * - Switches active size source (S1 -> S2 -> S3) after 3 consecutive zero-hit observations.
+ * - Returns to S1 after 2 consecutive Cover inferences.
  * - Activates L2 (dynamic leaf subclass layout correction) after 2 consecutive non-convergences.
  */
 public final class RuntimeWatchdog {
 
     public static final int ZERO_HIT_SWITCH_THRESHOLD = 3;
+    public static final int S1_RECOVERY_THRESHOLD = 2;
     public static final int NON_CONVERGENCE_L2_THRESHOLD = 2;
 
     public enum SizeSource {
@@ -30,6 +32,7 @@ public final class RuntimeWatchdog {
 
     private SizeSource activeSource = SizeSource.S1_COVER_LP;
     private int consecutiveZeroHits = 0;
+    private int consecutiveS1Hits = 0;
     private int consecutiveNonConvergence = 0;
     private boolean l2Activated = false;
 
@@ -41,7 +44,22 @@ public final class RuntimeWatchdog {
         if (source != null) {
             this.activeSource = source;
             this.consecutiveZeroHits = 0;
+            this.consecutiveS1Hits = 0;
         }
+    }
+
+    public synchronized boolean recordS1Hit() {
+        consecutiveZeroHits = 0;
+        if (activeSource == SizeSource.S1_COVER_LP) {
+            return false;
+        }
+        consecutiveS1Hits++;
+        if (consecutiveS1Hits < S1_RECOVERY_THRESHOLD) {
+            return false;
+        }
+        activeSource = SizeSource.S1_COVER_LP;
+        consecutiveS1Hits = 0;
+        return true;
     }
 
     /**
@@ -50,6 +68,7 @@ public final class RuntimeWatchdog {
      * @return true if the active size source switched on this observation.
      */
     public synchronized boolean recordSizeObservation(boolean hit) {
+        consecutiveS1Hits = 0;
         if (hit) {
             consecutiveZeroHits = 0;
             return false;

@@ -10,6 +10,7 @@ import org.junit.rules.TemporaryFolder;
 
 import java.io.File;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.Assert.*;
@@ -18,6 +19,37 @@ public class HealingTest {
 
     @Rule
     public TemporaryFolder tempFolder = new TemporaryFolder();
+
+    @Test
+    public void repeatedS1HitsRecoverFromEitherFallbackAndKeepS1Healthy() {
+        for (RuntimeWatchdog.SizeSource source : new RuntimeWatchdog.SizeSource[]{
+                RuntimeWatchdog.SizeSource.S2_VIDEO_SIZE_CALLBACK, RuntimeWatchdog.SizeSource.S3_CONTROLLER_STRUCT}) {
+            RuntimeWatchdog watchdog = new RuntimeWatchdog();
+            watchdog.setActiveSource(source);
+            assertFalse(watchdog.recordS1Hit());
+            assertEquals(source, watchdog.getActiveSource());
+            assertTrue(watchdog.recordS1Hit());
+            for (int i = 0; i < 100; i++) {
+                assertFalse(watchdog.recordSizeObservation(false));
+                assertFalse(watchdog.recordSizeObservation(false));
+                assertFalse(watchdog.recordS1Hit());
+                assertEquals(0, watchdog.getConsecutiveZeroHits());
+                assertEquals(RuntimeWatchdog.SizeSource.S1_COVER_LP, watchdog.getActiveSource());
+            }
+        }
+    }
+
+    @Test
+    public void s1RecoveryNeedsConsecutiveEvidence() {
+        RuntimeWatchdog watchdog = new RuntimeWatchdog();
+        watchdog.setActiveSource(RuntimeWatchdog.SizeSource.S3_CONTROLLER_STRUCT);
+        assertFalse(watchdog.recordS1Hit());
+        assertFalse(watchdog.recordSizeObservation(false));
+        assertFalse(watchdog.recordS1Hit());
+        assertEquals(RuntimeWatchdog.SizeSource.S3_CONTROLLER_STRUCT, watchdog.getActiveSource());
+        assertTrue(watchdog.recordS1Hit());
+        assertEquals(RuntimeWatchdog.SizeSource.S1_COVER_LP, watchdog.getActiveSource());
+    }
 
     @Test
     public void testWatchdogSwitchesSizeSourceAfterThreeZeroHits() {
@@ -54,6 +86,27 @@ public class HealingTest {
 
         // Subsequent non-convergence does not re-trigger activation
         assertFalse(watchdog.recordLayoutConvergence(false));
+    }
+
+    @Test
+    public void hookCacheUpdatesAreImmediateInMemoryAndCoalescedBeforeDiskWrite() throws Exception {
+        File directory = tempFolder.newFolder("async_cache");
+        List<Runnable> tasks = new ArrayList<>();
+        FingerprintCache cache = new FingerprintCache(directory, "host", tasks::add);
+        cache.setPreferredSource("S2_VIDEO_SIZE_CALLBACK");
+        cache.setL2LeafClass("example.Surface");
+        cache.setPreferredSource("S1_COVER_LP");
+        assertEquals("S1_COVER_LP", cache.getPreferredSource());
+        assertEquals(1, tasks.size());
+        assertNull(new FingerprintCache(directory, "host").getPreferredSource());
+        tasks.remove(0).run();
+        FingerprintCache restored = new FingerprintCache(directory, "host");
+        assertEquals("S1_COVER_LP", restored.getPreferredSource());
+        assertEquals("example.Surface", restored.getL2LeafClass());
+        cache.setL2LeafClass(null);
+        assertEquals(1, tasks.size());
+        tasks.remove(0).run();
+        assertNull(new FingerprintCache(directory, "host").getL2LeafClass());
     }
 
     @Test

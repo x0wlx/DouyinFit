@@ -19,6 +19,26 @@ public final class StructureMatcher {
 
     private StructureMatcher() {}
 
+    public enum EngineMethod { CALLBACK, OUTPUT }
+
+    public static EngineMethod engineMethod(Method method) {
+        int modifiers = method.getModifiers();
+        if (Modifier.isAbstract(modifiers) || Modifier.isStatic(modifiers) || method.getParameterCount() == 0) {
+            return null;
+        }
+        return switch (method.getName()) {
+            case "setVideoEngineCallback", "addVideoEngineCallback", "setListener", "setVideoEngineSimpleCallback" ->
+                    EngineMethod.CALLBACK;
+            case "setSurface", "setPlayerSurface", "setSurfaceHolder", "setSurfaceHolderSync", "setDisplayMode" ->
+                    EngineMethod.OUTPUT;
+            default -> null;
+        };
+    }
+
+    public static Object videoSizeOwner(Object[] args) {
+        return args != null && (args.length == 3 || args.length == 5) ? args[0] : null;
+    }
+
     /**
      * Finds unobfuscated {@code onVideoSizeChanged} methods on a class matching common
      * player callback signatures: (int, int), (Object, int, int), (Object, int, int, int, int),

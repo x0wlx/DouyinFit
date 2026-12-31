@@ -5,6 +5,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.Properties;
+import java.util.concurrent.Executor;
 
 /**
  * Persists discovered host structure fingerprints inside the app's {@code codeCacheDir}.
@@ -20,11 +21,19 @@ public final class FingerprintCache {
     private final File cacheFile;
     private final String currentHostFingerprint;
     private final Properties props = new Properties();
+    private final Executor writes;
+    private boolean scheduled;
+    private boolean dirty;
     private boolean invalidatedOnUpgrade = false;
 
     public FingerprintCache(File codeCacheDir, String hostVersionFingerprint) {
+        this(codeCacheDir, hostVersionFingerprint, Runnable::run);
+    }
+
+    public FingerprintCache(File codeCacheDir, String hostVersionFingerprint, Executor writes) {
         this.cacheFile = new File(codeCacheDir, CACHE_FILE_NAME);
         this.currentHostFingerprint = hostVersionFingerprint != null ? hostVersionFingerprint : "unknown";
+        this.writes = writes;
         load();
     }
 
@@ -85,15 +94,36 @@ public final class FingerprintCache {
     }
 
     private void save() {
-        File parent = cacheFile.getParentFile();
-        if (parent != null && !parent.exists()) {
-            //noinspection ResultOfMethodCallIgnored
-            parent.mkdirs();
+        dirty = true;
+        if (scheduled) return;
+        scheduled = true;
+        try {
+            writes.execute(this::writePending);
+        } catch (RuntimeException ignored) {
+            scheduled = false;
         }
-        props.setProperty(KEY_HOST_FINGERPRINT, currentHostFingerprint);
-        try (FileOutputStream fos = new FileOutputStream(cacheFile)) {
-            props.store(fos, "DouyinFit version fingerprint cache");
-        } catch (IOException ignored) {
+    }
+
+    private void writePending() {
+        while (true) {
+            Properties snapshot;
+            synchronized (this) {
+                if (!dirty) {
+                    scheduled = false;
+                    return;
+                }
+                dirty = false;
+                snapshot = (Properties) props.clone();
+            }
+            snapshot.setProperty(KEY_HOST_FINGERPRINT, currentHostFingerprint);
+            try {
+                File parent = cacheFile.getParentFile();
+                if (parent != null && !parent.exists()) parent.mkdirs();
+                try (FileOutputStream output = new FileOutputStream(cacheFile)) {
+                    snapshot.store(output, "DouyinFit version fingerprint cache");
+                }
+            } catch (IOException | RuntimeException ignored) {
+            }
         }
     }
 }

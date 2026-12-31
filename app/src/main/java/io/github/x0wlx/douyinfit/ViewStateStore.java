@@ -1,7 +1,9 @@
 package io.github.x0wlx.douyinfit;
 
+import android.os.SystemClock;
 import android.view.View;
 
+import java.lang.ref.WeakReference;
 import java.util.WeakHashMap;
 
 /**
@@ -10,14 +12,12 @@ import java.util.WeakHashMap;
  */
 public final class ViewStateStore {
 
-    public static final class ViewState {
-        public FitMath.VideoSpec videoSpec;
-        public String sizeSource;
-        public int lastTargetW;
-        public int lastTargetH;
-        public boolean parentListenerAttached;
+    public static final class ViewState extends VideoBinding {
         public boolean applyingLayoutParams;
-        public long lastApplyTimeMs;
+        public WeakReference<View> attachedParentRef;
+        public View.OnLayoutChangeListener parentLayoutListener;
+        public boolean parentListenerAttached;
+        public boolean viewListenersAttached;
     }
 
     private final WeakHashMap<View, ViewState> store = new WeakHashMap<>();
@@ -45,9 +45,35 @@ public final class ViewStateStore {
         if (view == null || spec == null || !spec.isValid()) {
             return;
         }
+        getOrCreate(view).setVideoSpec(spec, source, SystemClock.elapsedRealtime());
+    }
+
+    public synchronized void updatePendingS1Spec(View view, FitMath.VideoSpec spec) {
+        if (view == null || spec == null || !spec.isValid()) {
+            return;
+        }
         ViewState state = getOrCreate(view);
-        state.videoSpec = spec;
-        state.sizeSource = source;
+        state.pendingS1Spec = spec;
+        state.pendingS1TimestampMs = SystemClock.elapsedRealtime();
+    }
+
+    public synchronized void clearVideoBinding(View view) {
+        ViewState state = get(view);
+        if (state == null) {
+            return;
+        }
+        state.reset(SystemClock.elapsedRealtime());
+    }
+
+    public synchronized void clearActiveOverride(View view) {
+        ViewState state = get(view);
+        if (state != null) {
+            state.clearActiveOverride();
+        }
+    }
+
+    public static boolean isSpecFresh(ViewState state, long nowMs, long ttlMs) {
+        return state != null && state.isSpecFresh(nowMs, ttlMs);
     }
 
     public synchronized void remove(View view) {
